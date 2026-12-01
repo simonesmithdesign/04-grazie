@@ -1,0 +1,294 @@
+/* GRAZIE — coming soon · OPTION 4 (rolling wordmark)
+   Built from Figma frame "Landing Page 10" (1440px wide).
+   Desktop/tablet scale from the 1440 design with --u (1 design px).
+   Phones (<=700px) get their own layout. */
+
+@font-face {
+  font-family: "Akzidenz Extended";
+  src: url("fonts/AkzidenzGrotesk-BoldExtended.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --u: calc(100vw / 1440);
+  --blue: #2f378c;
+  --cream: #eddace;
+  --red-deep: #821718;
+  --red: #c8342f;
+  --display: "Akzidenz Extended", "Archivo Black", "Arial Black", sans-serif;
+  --din: "DIN Condensed", "DINCondensed-Bold", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--blue);
+  color: var(--cream);
+  font-family: var(--din);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; }
+a { color: inherit; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- SCROLL STRUCTURE ----------
+   The hero fills the screen and scrolls up normally; the blue footer
+   sits underneath it and is revealed as the hero slides away. */
+.hero {
+  position: relative; z-index: 2;
+  height: 100vh; height: 100svh;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, calc(.45 * var(--lift, 1)));
+}
+.footer { position: sticky; bottom: 0; z-index: 1; }
+
+/* ---------- 1. HERO ---------- */
+.hero {
+  overflow: hidden;
+  background: #111;
+}
+.hero-photo {
+  position: absolute; inset: 0;
+  background: url("assets/hero-garden.webp") center / cover no-repeat;
+  animation: panelIn 1.4s var(--ease-out) both;
+}
+.hero-photo::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .4); }
+
+.headline {
+  position: absolute;
+  left: 50%;
+  top: calc(-20 * var(--u));
+  width: calc(1233 * var(--u));
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: calc(100 * var(--u));
+  line-height: calc(100 * var(--u));
+  text-align: center;
+  color: #f8e6da;
+  z-index: 1;
+}
+.headline .line { display: block; overflow: hidden; }
+.headline .line > span {
+  display: inline-block;
+  animation: lineUp 1.1s var(--ease-out) both;
+}
+.headline .line:nth-child(2) > span { animation-delay: .12s; }
+.headline .line:nth-child(3) > span { animation-delay: .24s; }
+
+.stamp {
+  position: absolute;
+  z-index: 2;
+  width: calc(146.47 * var(--u));
+  left: calc(50% + 106.39 * var(--u));
+  top: calc(176.15 * var(--u));
+  transform: translate(-50%, -50%) rotate(var(--spin, 0deg));
+  will-change: transform;
+}
+.stamp img {
+  width: 100%;
+  height: auto;
+  transform: rotate(-5.04deg);
+  animation: stampIn .7s cubic-bezier(.3, 1.5, .5, 1) .95s both;
+}
+.address {
+  position: absolute;
+  z-index: 1;
+  width: calc(257.81 * var(--u));
+  height: auto;
+  left: calc(50% + 4.91 * var(--u));
+  bottom: calc(64.4 * var(--u));
+  transform: translateX(-50%);
+  animation: fadeUp 1s var(--ease-out) 1.3s both;
+}
+
+@keyframes panelIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lineUp { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes fadeUp { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+@keyframes stampIn {
+  0%   { opacity: 0; transform: rotate(-24deg) scale(1.9); }
+  60%  { opacity: 1; }
+  100% { opacity: 1; transform: rotate(-5.04deg) scale(1); }
+}
+
+/* ---------- 3. FOOTER (711px tall in Figma) ---------- */
+.footer {
+  background: var(--blue);
+  padding: 139px 20px 95px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-weight: 600;
+}
+.logo { width: 71px; height: auto; position: relative; left: .5px; }
+
+/* Rolling wordmark: 223 x 119 in Figma. Four copies sit on a drum with space
+   between them. The drum turns a quarter at a time: one GRAZIE rests in the
+   centre, then it spins up and over as the next one rolls up from below. At rest
+   only one logo is visible (the others are edge-on or behind). */
+.roll {
+  --rw: 223px; --rh: 118.93px;
+  --radius: calc(var(--rh) * .68);       /* > half the height = gap between copies */
+  position: relative;
+  left: .5px;
+  width: var(--rw);
+  height: var(--rh);
+  perspective: 1600px;
+}
+.roll-drum {
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  animation: roll 5.6s infinite;         /* 4 spins of 1.4s each: ~0.9s rest + ~0.5s spin */
+}
+.roll-face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateX(calc(var(--i) * -90deg)) translateZ(var(--radius));
+}
+.roll-face img { display: block; width: 100%; height: 100%; }
+@keyframes roll {
+  0%, 16%   { transform: rotateX(0deg);   animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+  25%, 41%  { transform: rotateX(90deg);  animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+  50%, 66%  { transform: rotateX(180deg); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+  75%, 91%  { transform: rotateX(270deg); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+  100%      { transform: rotateX(360deg); }
+}
+
+/* Address centred; phone ends 140px left of centre, Instagram ends 195px right of centre */
+.contact {
+  position: relative;
+  margin-top: 133.1px;
+  font-size: 12.978px;
+  letter-spacing: .6489px;
+}
+.phone, .insta {
+  position: absolute;
+  top: 12.2px;
+  white-space: nowrap;
+  text-underline-offset: 2px;
+}
+.phone { right: calc(50% + 135px); }
+.insta { right: calc(50% - 200px); }
+.coords {
+  margin: 0;
+  position: relative; left: 6px;
+  font-size: 17.844px;
+  line-height: 20px;
+  letter-spacing: .8922px;
+  white-space: nowrap;
+}
+.phone:hover, .insta:hover { opacity: .7; }
+
+.curious {
+  margin: 23px 0 0;
+  position: relative; left: 6.5px;
+  font-size: 17.844px;
+  letter-spacing: .8922px;
+}
+
+.signup {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 314px;
+  max-width: 100%;
+  margin-top: 44.7px;
+  border-bottom: 0.82px solid rgba(237, 218, 206, .5);   /* Figma: cream line at 50% */
+}
+.signup input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 6px 0 4px;
+  color: var(--cream);
+  font: inherit;
+  font-size: 12.978px;
+  letter-spacing: .4px;
+  border-radius: 0;
+}
+.signup input::placeholder { color: rgba(237, 218, 206, .5); }
+.signup input:focus { outline: none; }
+.signup:focus-within { border-bottom-color: #fff; }
+.signup button {
+  background: none;
+  border: 0;
+  padding: 6px 0 4px 12px;
+  color: var(--cream);
+  font: inherit;
+  font-size: 12.978px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.signup button:hover { opacity: .7; }
+.signup button:focus-visible, .phone:focus-visible, .insta:focus-visible {
+  outline: 1px solid var(--cream); outline-offset: 3px;
+}
+.signup-msg {
+  position: absolute;
+  left: 0; right: 0; top: calc(100% + 10px);
+  margin: 0;
+  font-size: 12.978px;
+  letter-spacing: .6px;
+}
+.signup.is-done input, .signup.is-done button { visibility: hidden; }
+.signup.is-done { border-bottom-color: transparent; }
+.signup.is-done .signup-msg { top: 4px; font-size: 15px; }
+
+.signoff { width: 116px; height: auto; margin-top: 37.5px; }
+
+/* Footer pieces rise in when scrolled into view */
+.js .reveal { opacity: 0; translate: 0 16px; transition: opacity .9s var(--ease-out), translate .9s var(--ease-out); }
+.js .reveal.is-in { opacity: 1; translate: 0 0; }
+.reveal:nth-child(2) { transition-delay: .08s; }
+.reveal:nth-child(3) { transition-delay: .16s; }
+.reveal:nth-child(4) { transition-delay: .24s; }
+.reveal:nth-child(5) { transition-delay: .32s; }
+
+/* ---------- PHONES ---------- */
+@media (max-width: 700px) {
+  .hero-photo { background-image: url("assets/hero-garden-1000.webp"); background-position: 42% 50%; }
+
+  .headline {
+    width: 100%;
+    top: -1.3vw;
+    font-size: 7.8vw;
+    line-height: 1;
+  }
+  .headline .line { white-space: nowrap; }
+  .stamp { width: 11.2vw; left: calc(50% + 7.8vw); top: 13.4vw; }
+  .address { width: min(72vw, 300px); left: 50%; bottom: 9%; }
+
+  .roll { --rw: 180px; --rh: 96px; left: 0; }
+  .contact { margin-top: 110px; }
+
+  .contact { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 340px; row-gap: 22px; left: 0; }
+  .phone, .insta { position: static; }
+  .coords { grid-column: 1 / -1; grid-row: 1; margin: 0; white-space: normal; }
+  .logo, .coords, .curious, .signup, .signoff { left: 0; }
+  .footer { padding: 110px 20px 88px; }
+  .phone { justify-self: center; margin: 0; }
+  .insta { justify-self: center; margin: 0; }
+  .curious { margin-top: 36px; }
+  .signup { width: 100%; max-width: 314px; }
+  .signup input, .signup button { font-size: 16px; } /* stops iOS zooming into the field */
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .reveal { opacity: 1; translate: 0 0; }
+  .roll-drum { animation: none; }
+
+}
